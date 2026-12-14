@@ -23,6 +23,24 @@ function parseSourceLessonId(href = '') {
     return match ? toPositiveInteger(match[1]) : null;
 }
 
+function toPlainText(value) {
+    const source = String(value ?? '').replace(/<br\s*\/?>/gi, ' ');
+    if (typeof DOMParser !== 'undefined') {
+        const parser = new DOMParser();
+        const decoded = parser.parseFromString(source, 'text/html').body.textContent || '';
+        return (parser.parseFromString(decoded, 'text/html').body.textContent || '').trim();
+    }
+    return source
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, '\'')
+        .replace(/<[^>]*>/g, '')
+        .trim();
+}
+
 function normalizeExercise(item, section, index) {
     const exerciseId = toPositiveInteger(item?.Id ?? item?.ExerciseId ?? item?.id);
     if (!exerciseId) {
@@ -33,7 +51,7 @@ function normalizeExercise(item, section, index) {
         sectionId: section.id,
         sectionName: section.name,
         number: Number(item?.Number ?? index + 1),
-        name: String(item?.Name || item?.Title || item?.name || '').trim(),
+        name: toPlainText(item?.Name || item?.Title || item?.name || ''),
         type: Number(item?.Type ?? item?.ExerciseType ?? 0)
     });
 }
