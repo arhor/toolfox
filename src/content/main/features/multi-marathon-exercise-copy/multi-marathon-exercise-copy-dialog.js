@@ -41,7 +41,14 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
 
     configure(options = {}) {
         this.options = options;
-        this.selectedExerciseIds = new Set();
+        const exercises = options.exercises || [];
+        const preferredSectionId = findPreferredSection(exercises.map((exercise) => ({
+            sectionId: exercise.sectionId,
+            name: exercise.sectionName
+        })));
+        this.selectedExerciseIds = new Set(exercises
+            .filter((exercise) => exercise.sectionId === preferredSectionId)
+            .map((exercise) => exercise.exerciseId));
         this.selectedMarathonId = null;
         this.lessons = [];
         this.selectedLessonIds = new Set();
