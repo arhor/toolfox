@@ -2,7 +2,7 @@ import { POPUP_COMMANDS } from '#src/shared/messaging/index.js';
 
 import type { PopupCommand } from '#src/shared/messaging/model.js';
 
-type ToolRequirement = 'edvibe' | 'marathon' | 'telegram';
+type ToolRequirement = 'edvibe' | 'lesson' | 'marathon' | 'telegram';
 type ToolAppearance = 'danger';
 
 interface ToolDefinition {
@@ -28,6 +28,7 @@ type PageContext =
     | { readonly type: 'unsupported'; readonly tabId: number }
     | { readonly type: 'edvibe'; readonly tabId: number }
     | { readonly type: 'marathon'; readonly marathonId: string; readonly tabId: number }
+    | { readonly type: 'lesson'; readonly lessonId: string; readonly marathonId: string; readonly tabId: number }
     | { readonly type: 'telegram-web-k'; readonly tabId: number };
 
 interface PageContextContent {
@@ -139,6 +140,15 @@ const TOOL_GROUPS = defineToolGroups([
                 closeOnSuccess: true
             },
             {
+                id: 'multi-marathon-exercise-copy',
+                title: 'Копировать упражнения в марафоны',
+                description: 'Скопировать выбранные упражнения в несколько марафонов.',
+                command: POPUP_COMMANDS.OPEN_MULTI_MARATHON_EXERCISE_COPY,
+                requirement: 'lesson',
+                busyLabel: 'Открывается…',
+                closeOnSuccess: true
+            },
+            {
                 id: 'batch-section-deletion',
                 title: 'Удалить раздел из уроков',
                 description: 'Безопасно удалить раздел с точным именем из выбранных уроков.',
@@ -221,6 +231,10 @@ function resolvePageContext(tab: Pick<chrome.tabs.Tab, 'id' | 'url'> | null | un
         return { type: 'unsupported', tabId: tab.id };
     }
 
+    const lessonMatch = url.pathname.match(/^\/lesson-editor\/marathon\/(\d+)\/book\/\d+\/lesson\/(\d+)(?:\/|$)/);
+    if (lessonMatch) {
+        return { type: 'lesson', marathonId: lessonMatch[1], lessonId: lessonMatch[2], tabId: tab.id };
+    }
     const marathonMatch = url.pathname.match(/\/marathon\/(\d+)(?:\/|$)/);
     return marathonMatch
         ? { type: 'marathon', marathonId: marathonMatch[1], tabId: tab.id }
@@ -228,6 +242,12 @@ function resolvePageContext(tab: Pick<chrome.tabs.Tab, 'id' | 'url'> | null | un
 }
 
 function getPageContextContent(pageContext: PageContext | null | undefined): PageContextContent {
+    if (pageContext?.type === 'lesson') {
+        return {
+            title: `Урок #${pageContext.lessonId}`,
+            description: `Страница урока в марафоне #${pageContext.marathonId}`
+        };
+    }
     if (pageContext?.type === 'marathon') {
         return {
             title: `Марафон #${pageContext.marathonId}`,
@@ -253,6 +273,11 @@ function getUnavailableReason(tool: ToolDefinition, pageContext: PageContext): s
         return pageContext.type === 'marathon'
             ? ''
             : 'Откройте страницу марафона.';
+    }
+    if (tool.requirement === 'lesson') {
+        return pageContext.type === 'lesson'
+            ? ''
+            : 'Откройте страницу урока.';
     }
     return pageContext.type === 'telegram-web-k'
         ? ''

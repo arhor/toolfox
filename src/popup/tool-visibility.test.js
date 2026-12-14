@@ -8,13 +8,14 @@ import {
 
 const tools = [
     { id: 'edvibe', requirement: 'edvibe' },
+    { id: 'lesson', requirement: 'lesson' },
     { id: 'marathon', requirement: 'marathon' },
     { id: 'telegram', requirement: 'telegram' }
 ];
 
 const groups = [
-    { id: 'edvibe-group', title: 'Edvibe', tools: tools.slice(0, 2) },
-    { id: 'telegram-group', title: 'Telegram', tools: [tools[2]] }
+    { id: 'edvibe-group', title: 'Edvibe', tools: tools.slice(0, 3) },
+    { id: 'telegram-group', title: 'Telegram', tools: [tools[3]] }
 ];
 
 function visibleIds(pageContext) {
@@ -23,10 +24,10 @@ function visibleIds(pageContext) {
 
 describe('popup tool visibility', () => {
     test('should show only Edvibe tools on Edvibe pages', () => {
-        assert.deepEqual(visibleIds({ type: 'edvibe', tabId: 1 }), ['edvibe', 'marathon']);
+        assert.deepEqual(visibleIds({ type: 'edvibe', tabId: 1 }), ['edvibe', 'lesson', 'marathon']);
         assert.deepEqual(
             visibleIds({ type: 'marathon', marathonId: '42', tabId: 1 }),
-            ['edvibe', 'marathon']
+            ['edvibe', 'lesson', 'marathon']
         );
     });
 

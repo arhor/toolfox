@@ -83,10 +83,10 @@ function installBrowserGlobals() {
         }
     };
     const location = {
-        href: 'https://edvibe.com/marathon/123',
+        href: 'https://edvibe.com/lesson-editor/marathon/123/book/456/lesson/789/section/101',
         hostname: 'edvibe.com',
         origin: 'https://edvibe.com',
-        pathname: '/marathon/123'
+        pathname: '/lesson-editor/marathon/123/book/456/lesson/789/section/101'
     };
     const windowApi = {
         crypto: { randomUUID: () => 'smoke-id' },

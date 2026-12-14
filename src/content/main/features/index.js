@@ -6,6 +6,7 @@ import { batchUserManagementFeatureDefinition } from '#src/content/main/features
 import { batchUserOnboardingFeatureDefinition } from '#src/content/main/features/batch-user-onboarding/batch-user-onboarding.js';
 import { executionHistoryFeatureDefinition } from '#src/content/main/features/execution-history/execution-history.js';
 import { marathonExportFeatureDefinition } from '#src/content/main/features/marathon-export/marathon-export.js';
+import { multiMarathonExerciseCopyFeatureDefinition } from '#src/content/main/features/multi-marathon-exercise-copy/multi-marathon-exercise-copy.js';
 import { resetLessonsFeatureDefinition } from '#src/content/main/features/reset-lessons/reset-lessons.js';
 import { videoAttachmentFeatureDefinition } from '#src/content/main/features/video-attachment/video-attachment.js';
 
@@ -18,6 +19,7 @@ export default [
     batchUserOnboardingFeatureDefinition,
     executionHistoryFeatureDefinition,
     marathonExportFeatureDefinition,
+    multiMarathonExerciseCopyFeatureDefinition,
     resetLessonsFeatureDefinition,
     videoAttachmentFeatureDefinition,
 ];

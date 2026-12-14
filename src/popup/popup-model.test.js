@@ -13,12 +13,15 @@ describe('resolvePageContext', () => {
     test('should identify supported Edvibe contexts', () => {
         const marathonTab = { id: 12, url: 'https://app.edvibe.com/marathon/456/lessons' };
         const edvibeTab = { id: 13, url: 'https://edvibe.com/profile' };
+        const lessonTab = { id: 14, url: 'https://edvibe.com/lesson-editor/marathon/456/book/12/lesson/34/section/56' };
 
         const marathonContext = resolvePageContext(marathonTab);
         const edvibeContext = resolvePageContext(edvibeTab);
+        const lessonContext = resolvePageContext(lessonTab);
 
         assert.deepEqual(marathonContext, { type: 'marathon', marathonId: '456', tabId: 12 });
         assert.deepEqual(edvibeContext, { type: 'edvibe', tabId: 13 });
+        assert.deepEqual(lessonContext, { type: 'lesson', marathonId: '456', lessonId: '34', tabId: 14 });
     });
 
     test('should identify Telegram Web K without accepting other Telegram apps', () => {
@@ -180,6 +183,38 @@ describe('getToolViewModel', () => {
                 expected
             );
         });
+    });
+
+    test('multi-marathon exercise copy should be disabled outside lesson editor pages', () => {
+        // Given
+        const tool = getToolDefinition('multi-marathon-exercise-copy');
+
+        // When
+        const viewModel = getToolViewModel(tool, {
+            pageContext: { type: 'marathon', marathonId: '42', tabId: 7 },
+            exportInProgress: false,
+            pendingToolId: null
+        });
+
+        // Then
+        assert.equal(viewModel.disabled, true);
+        assert.equal(viewModel.reason, 'Откройте страницу урока.');
+    });
+
+    test('multi-marathon exercise copy should be available on lesson editor pages', () => {
+        // Given
+        const tool = getToolDefinition('multi-marathon-exercise-copy');
+
+        // When
+        const viewModel = getToolViewModel(tool, {
+            pageContext: { type: 'lesson', lessonId: '34', marathonId: '42', tabId: 7 },
+            exportInProgress: false,
+            pendingToolId: null
+        });
+
+        // Then
+        assert.equal(viewModel.disabled, false);
+        assert.equal(viewModel.command, 'OPEN_MULTI_MARATHON_EXERCISE_COPY');
     });
 });
 

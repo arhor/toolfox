@@ -4,8 +4,8 @@ function isToolRelevantToPage(tool: ToolDefinition, pageContext: PageContext): b
     if (pageContext.type === 'telegram-web-k') {
         return tool.requirement === 'telegram';
     }
-    if (pageContext.type === 'edvibe' || pageContext.type === 'marathon') {
-        return tool.requirement === 'edvibe' || tool.requirement === 'marathon';
+    if (pageContext.type === 'edvibe' || pageContext.type === 'marathon' || pageContext.type === 'lesson') {
+        return tool.requirement === 'edvibe' || tool.requirement === 'marathon' || tool.requirement === 'lesson';
     }
     return false;
 }
