@@ -346,7 +346,8 @@ function createMultiMarathonExerciseCopyFeature({ sendRequest, getConnectionStat
                         persistExecution,
                         logger
                     });
-                    return { ...result, report: formatReport(result) };
+                    logger.log(formatReport(result));
+                    return result;
                 },
                 onClose: () => session.close()
             });

@@ -19,7 +19,6 @@ const multiMarathonExerciseCopyDialogStyles = css`
     button.secondary { background: var(--toolfox-surface-app); color: var(--toolfox-text); }
     button:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
     .error { color: var(--toolfox-danger); }
-    .report { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; padding: 12px; border-radius: var(--toolfox-radius-control); background: var(--toolfox-surface-app); font: 12px/1.5 ui-monospace, monospace; }
     @media (max-width: 560px) { .overlay { padding: 8px; } .dialog { width: 100%; max-height: 96vh; padding: 16px; } }
 `;
 
