@@ -3385,9 +3385,9 @@ Compressing archive...`:`Processing lesson content and archiving workspace...\n$
             ${t.error?H`<p class="error">${t.error}</p>`:U}
             ${!t.loading&&t.sections.length?H`
                 <label>Destination section
-                    <select ?disabled=${this.busy} .value=${String(t.sectionId||``)} @change=${t=>this.setSection(e,t.currentTarget.value)}>
-                        <option value="">Choose a section</option>
-                        ${t.sections.map(e=>H`<option value=${e.sectionId}>${e.name}</option>`)}
+                    <select ?disabled=${this.busy} @change=${t=>this.setSection(e,t.currentTarget.value)}>
+                        <option value="" ?selected=${!t.sectionId}>Choose a section</option>
+                        ${t.sections.map(e=>H`<option value=${e.sectionId} ?selected=${e.sectionId===t.sectionId}>${e.name}</option>`)}
                     </select>
                 </label>`:U}
         </div>`:U}render(){if(!this.options)return U;let e=this.options.exercises||[],t=this.options.marathons||[];return H`<div class="overlay" role="presentation">

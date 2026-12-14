@@ -235,9 +235,9 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
             ${target.error ? html`<p class="error">${target.error}</p>` : nothing}
             ${!target.loading && target.sections.length ? html`
                 <label>Destination section
-                    <select ?disabled=${this.busy} .value=${String(target.sectionId || '')} @change=${(event) => this.setSection(lessonId, event.currentTarget.value)}>
-                        <option value="">Choose a section</option>
-                        ${target.sections.map((section) => html`<option value=${section.sectionId}>${section.name}</option>`)}
+                    <select ?disabled=${this.busy} @change=${(event) => this.setSection(lessonId, event.currentTarget.value)}>
+                        <option value="" ?selected=${!target.sectionId}>Choose a section</option>
+                        ${target.sections.map((section) => html`<option value=${section.sectionId} ?selected=${section.sectionId === target.sectionId}>${section.name}</option>`)}
                     </select>
                 </label>` : nothing}
         </div>`;
