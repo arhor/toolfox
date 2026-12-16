@@ -118,7 +118,7 @@ describe('Telegram owned-group send interaction', () => {
         assert.match(markup, /Same title/);
         assert.match(markup, /ID -10/);
         assert.match(markup, /ID -20/);
-        assert.match(markup, /  First line\nSecond line  /);
+        assert.match(markup, / {2}First line\nSecond line {2}/);
         assert.match(markup, /неизвестной доступностью отправки/);
     });
 

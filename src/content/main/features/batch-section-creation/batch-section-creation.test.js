@@ -38,7 +38,9 @@ test('recorded creation omits block requests for an empty section', async () => 
     const calls = [];
     const result = await adapter.createSection({
         marathonId: '1', lesson: { lessonId: 1 }, definition: { name: 'Empty', blocks: [] },
-        sendRequest: async (...args) => { calls.push(args); return { Value: { Id: 2 } }; },
+        sendRequest: async (...args) => {
+            calls.push(args); return { Value: { Id: 2 } }; 
+        },
         wait: async () => {}
     });
     assert.deepEqual(calls.map((call) => call[1]), ['Add', 'Edit']);
