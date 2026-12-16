@@ -104,7 +104,7 @@ function normalizeMarathons(response) {
     }
     return Object.freeze(marathons.filter((item) => item?.IsFolder !== true).map((item) => ({
         marathonId: toPositiveInteger(item?.Id),
-        name: String(item?.Name || 'Unnamed marathon')
+        name: String(item?.Name || 'Марафон без названия')
     })).filter((item) => item.marathonId));
 }
 
@@ -137,7 +137,7 @@ async function loadMarathonLessonSections({ sendRequest, marathonId, marathonLes
     }
     return Object.freeze(sections.map((item) => ({
         sectionId: toPositiveInteger(item?.Id),
-        name: String(item?.Name || 'Unnamed section')
+        name: String(item?.Name || 'Раздел без названия')
     })).filter((item) => item.sectionId));
 }
 
@@ -157,10 +157,10 @@ function validateExecutionInput({ selectedExerciseIds, destinations }) {
         const lessonId = toPositiveInteger(target?.lessonId);
         const sectionId = toPositiveInteger(target?.sectionId);
         if (!marathonId || !lessonId || !sectionId) {
-            throw createFeatureError('DESTINATION_INCOMPLETE', 'Choose a destination section for every selected lesson.');
+            throw createFeatureError('DESTINATION_INCOMPLETE', 'Выберите раздел назначения для каждого урока.');
         }
         if (selectedMarathonId !== null && selectedMarathonId !== marathonId) {
-            throw createFeatureError('MULTIPLE_MARATHONS', 'Choose destination lessons from one marathon.');
+            throw createFeatureError('MULTIPLE_MARATHONS', 'Выберите уроки назначения из одного марафона.');
         }
         selectedMarathonId = marathonId;
         if (seenLessonIds.has(lessonId)) {
@@ -310,7 +310,7 @@ async function executeAndRecord({ input, executeOperation, persistExecution, log
 function createMultiMarathonExerciseCopyFeature({ sendRequest, getConnectionState, session, createDialog, persistExecution, logger = { log() {} } }) {
     async function open() {
         if (session.isOpen() || !session.activate()) {
-            window.alert('Another Toolfox operation is already running.');
+            window.alert('Другая операция Toolfox уже выполняется.');
             return;
         }
         const lessonId = parseSourceLessonId(window.location.href);
@@ -321,7 +321,7 @@ function createMultiMarathonExerciseCopyFeature({ sendRequest, getConnectionStat
         }
         if (getConnectionState?.()?.ready === false) {
             session.release();
-            window.alert('Edvibe WebSocket connection is not ready.');
+            window.alert('Подключение Edvibe WebSocket ещё не готово.');
             return;
         }
         const dialog = session.ownDialog(createDialog());
@@ -354,7 +354,7 @@ function createMultiMarathonExerciseCopyFeature({ sendRequest, getConnectionStat
         } catch (error) {
             logger.log('Failed to open multi-marathon exercise copy:', error);
             session.close();
-            window.alert(error.message || 'Failed to load source exercises and marathons.');
+            window.alert(error.message || 'Не удалось загрузить исходные упражнения и марафоны.');
         }
     }
     return Object.freeze({ open });

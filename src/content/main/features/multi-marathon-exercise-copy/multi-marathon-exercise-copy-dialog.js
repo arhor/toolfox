@@ -107,7 +107,7 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
             if (version !== this.marathonLoadVersion) {
                 return;
             }
-            this.status = error.message || 'Failed to load lessons.';
+            this.status = error.message || 'Не удалось загрузить уроки.';
         } finally {
             if (version === this.marathonLoadVersion) {
                 this.lessonsLoading = false;
@@ -207,7 +207,7 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
             return;
         }
         this.busy = true;
-        this.status = 'Copying to selected lessons…';
+        this.status = 'Копирование в выбранные уроки…';
         this.completionState = '';
         try {
             const marathon = this.options.marathons.find((item) => item.marathonId === this.selectedMarathonId);
@@ -226,7 +226,7 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
                 selectedExerciseIds: [...this.selectedExerciseIds],
                 destinations
             }, ({ current, total, destination }) => {
-                this.status = `Copying ${current}/${total}: ${destination.lessonName}…`;
+                this.status = `Копирование ${current}/${total}: ${destination.lessonName}…`;
             });
             const succeeded = result.results.length > 0 && result.results.every((entry) => entry.status === 'copied');
             this.completionState = succeeded ? 'success' : 'danger';
@@ -256,7 +256,7 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
             <div class="destination-card">
                 <h3>${target.lesson.name}</h3>
                 ${target.loading
-                    ? html`<p>Loading sections…</p>`
+                    ? html`<p>Загрузка разделов…</p>`
                     : nothing}
 
                 ${target.error
@@ -264,10 +264,10 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
                     : nothing}
 
                 ${!target.loading && target.sections.length ? html`
-                    <label>Destination section
+                    <label>Раздел назначения
                         <select ?disabled=${this.busy || Boolean(this.completionState)} @change=${(event) => this.setSection(lessonId, event.currentTarget.value)}>
                             <option value="" ?selected=${!target.sectionId}>
-                                Choose a section
+                                Выберите раздел
                             </option>
                             ${target.sections.map((section) => html`
                                 <option value=${section.sectionId} ?selected=${section.sectionId === target.sectionId}>
@@ -293,11 +293,11 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
             <div class="overlay" role="presentation">
                 <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="copy-title">
                     <header>
-                        <h2 id="copy-title">Copy exercises to lessons</h2>
-                        <button class="secondary" ?disabled=${this.busy} @click=${this.close}>Close</button>
+                        <h2 id="copy-title">Скопировать упражнения в уроки</h2>
+                        <button class="secondary" ?disabled=${this.busy} @click=${this.close}>Закрыть</button>
                     </header>
-                    <p>Source lesson: <strong>${this.options.sourceLessonName}</strong></p>
-                    <h3>Select exercises</h3>
+                    <p>Исходный урок: <strong>${this.options.sourceLessonName}</strong></p>
+                    <h3>Выберите упражнения</h3>
                     <div class="exercise-list">
                         ${exercises.length
                             ? exercises.map((exercise) => html`
@@ -307,15 +307,15 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
                                            ?disabled=${inputsBlocked}
                                            @change=${(event) => this.setExerciseSelected(exercise.exerciseId, event.currentTarget.checked)}>
                                     <span>
-                                        ${exercise.name || `Exercise ${exercise.number}`} <small>(${exercise.sectionName}, #${exercise.number})</small>
+                                        ${exercise.name || `Упражнение ${exercise.number}`} <small>(${exercise.sectionName}, №${exercise.number})</small>
                                     </span>
                                 </label>`)
-                            : html`<p>No copyable exercises were found in this lesson.</p>`}
+                            : html`<p>В этом уроке нет упражнений для копирования.</p>`}
                     </div>
-                    <h3>Select destination marathon</h3>
-                    <label>Destination marathon
+                    <h3>Марафон назначения</h3>
+                    <label>Марафон назначения
                         <select ?disabled=${inputsBlocked} .value=${String(this.selectedMarathonId || '')} @change=${(event) => this.setMarathon(event.currentTarget.value)}>
-                            <option value="">Choose a marathon</option>
+                            <option value="">Выберите марафон</option>
                             ${marathons.map((marathon) => html`
                                 <option value=${marathon.marathonId}>${marathon.name}</option>
                             `)}
@@ -323,11 +323,11 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
                     </label>
 
                     ${this.lessonsLoading
-                        ? html`<p>Loading lessons…</p>`
+                        ? html`<p>Загрузка уроков…</p>`
                         : nothing}
 
                     ${this.selectedMarathonId && !this.lessonsLoading
-                        ? html`<h3>Select destination lessons</h3>`
+                        ? html`<h3>Уроки назначения</h3>`
                         : nothing}
 
                     ${this.selectedMarathonId && !this.lessonsLoading ? html`
@@ -337,7 +337,7 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
                                     <input type="checkbox" .checked=${this.selectedLessonIds.has(lesson.lessonId)} ?disabled=${inputsBlocked} @change=${(event) => this.setLessonSelected(lesson, event.currentTarget.checked)}>
                                     <span>${lesson.name}</span>
                                 </label>
-                            `) : html`<p>No lessons found in this marathon.</p>`}
+                            `) : html`<p>В этом марафоне нет уроков.</p>`}
                         </div>
                     ` : nothing}
 
@@ -349,7 +349,7 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
 
                     <footer>
                         <button class="primary" ?disabled=${inputsBlocked || !this.readyToCopy} @click=${this.execute}>
-                            ${this.busy ? 'Copying…' : 'Copy exercises'}
+                            ${this.busy ? 'Копирование…' : 'Скопировать упражнения'}
                         </button>
                     </footer>
                 </section>
