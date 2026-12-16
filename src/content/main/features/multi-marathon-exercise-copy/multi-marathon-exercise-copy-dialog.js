@@ -8,7 +8,15 @@ import { controlStyles, dialogShellStyles, fieldStyles, noticeStyles } from '#sr
 const MULTI_MARATHON_EXERCISE_COPY_DIALOG_TAG = 'toolfox-multi-marathon-exercise-copy-dialog';
 
 class MultiMarathonExerciseCopyDialog extends LitElement {
-    static styles = [componentFoundationStyles, dialogFoundationStyles, dialogShellStyles, controlStyles, fieldStyles, noticeStyles, multiMarathonExerciseCopyDialogStyles];
+    static styles = [
+        componentFoundationStyles,
+        dialogFoundationStyles,
+        dialogShellStyles,
+        controlStyles,
+        fieldStyles,
+        noticeStyles,
+        multiMarathonExerciseCopyDialogStyles,
+    ];
 
     static properties = {
         options: { state: true },
@@ -66,7 +74,11 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
             return;
         }
         const next = new Set(this.selectedExerciseIds);
-        selected ? next.add(Number(exerciseId)) : next.delete(Number(exerciseId));
+        if (selected) {
+            next.add(Number(exerciseId));
+        } else {
+            next.delete(Number(exerciseId));
+        }
         this.selectedExerciseIds = next;
     }
 
@@ -240,18 +252,33 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
         if (!target) {
             return nothing;
         }
-        return html`<div class="destination-card">
-            <h3>${target.lesson.name}</h3>
-            ${target.loading ? html`<p>Loading sections…</p>` : nothing}
-            ${target.error ? html`<p class="error">${target.error}</p>` : nothing}
-            ${!target.loading && target.sections.length ? html`
-                <label>Destination section
-                    <select ?disabled=${this.busy || Boolean(this.completionState)} @change=${(event) => this.setSection(lessonId, event.currentTarget.value)}>
-                        <option value="" ?selected=${!target.sectionId}>Choose a section</option>
-                        ${target.sections.map((section) => html`<option value=${section.sectionId} ?selected=${section.sectionId === target.sectionId}>${section.name}</option>`)}
-                    </select>
-                </label>` : nothing}
-        </div>`;
+        return html`
+            <div class="destination-card">
+                <h3>${target.lesson.name}</h3>
+                ${target.loading
+                    ? html`<p>Loading sections…</p>`
+                    : nothing}
+
+                ${target.error
+                    ? html`<p class="error">${target.error}</p>`
+                    : nothing}
+
+                ${!target.loading && target.sections.length ? html`
+                    <label>Destination section
+                        <select ?disabled=${this.busy || Boolean(this.completionState)} @change=${(event) => this.setSection(lessonId, event.currentTarget.value)}>
+                            <option value="" ?selected=${!target.sectionId}>
+                                Choose a section
+                            </option>
+                            ${target.sections.map((section) => html`
+                                <option value=${section.sectionId} ?selected=${section.sectionId === target.sectionId}>
+                                    ${section.name}
+                                </option>
+                            `)}
+                        </select>
+                    </label>
+                ` : nothing}
+            </div>
+        `;
     }
 
     render() {
@@ -261,37 +288,73 @@ class MultiMarathonExerciseCopyDialog extends LitElement {
         const exercises = this.options.exercises || [];
         const marathons = this.options.marathons || [];
         const inputsBlocked = this.busy || Boolean(this.completionState);
-        return html`<div class="overlay" role="presentation">
-            <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="copy-title">
-                <header><h2 id="copy-title">Copy exercises to lessons</h2><button class="secondary" ?disabled=${this.busy} @click=${this.close}>Close</button></header>
-                <p>Source lesson: <strong>${this.options.sourceLessonName}</strong></p>
-                <h3>Select exercises</h3>
-                <div class="exercise-list">
-                    ${exercises.length ? exercises.map((exercise) => html`<label class="choice">
-                        <input type="checkbox" .checked=${this.selectedExerciseIds.has(exercise.exerciseId)} ?disabled=${inputsBlocked} @change=${(event) => this.setExerciseSelected(exercise.exerciseId, event.currentTarget.checked)}>
-                        <span>${exercise.name || `Exercise ${exercise.number}`} <small>(${exercise.sectionName}, #${exercise.number})</small></span>
-                    </label>`) : html`<p>No copyable exercises were found in this lesson.</p>`}
-                </div>
-                <h3>Select destination marathon</h3>
-                <label>Destination marathon
-                    <select ?disabled=${inputsBlocked} .value=${String(this.selectedMarathonId || '')} @change=${(event) => this.setMarathon(event.currentTarget.value)}>
-                        <option value="">Choose a marathon</option>
-                        ${marathons.map((marathon) => html`<option value=${marathon.marathonId}>${marathon.name}</option>`)}
-                    </select>
-                </label>
-                ${this.lessonsLoading ? html`<p>Loading lessons…</p>` : nothing}
-                ${this.selectedMarathonId && !this.lessonsLoading ? html`<h3>Select destination lessons</h3>` : nothing}
-                ${this.selectedMarathonId && !this.lessonsLoading ? html`<div class="lesson-list">
-                    ${this.lessons.length ? this.lessons.map((lesson) => html`<label class="choice">
-                        <input type="checkbox" .checked=${this.selectedLessonIds.has(lesson.lessonId)} ?disabled=${inputsBlocked} @change=${(event) => this.setLessonSelected(lesson, event.currentTarget.checked)}>
-                        <span>${lesson.name}</span>
-                    </label>`) : html`<p>No lessons found in this marathon.</p>`}
-                </div>` : nothing}
-                ${[...this.selectedLessonIds].map((id) => this.renderDestination(id))}
-                ${this.status ? html`<p data-notice=${this.completionState || nothing} role="status" aria-live="polite">${this.status}</p>` : nothing}
-                <footer><button class="primary" ?disabled=${inputsBlocked || !this.readyToCopy} @click=${this.execute}>${this.busy ? 'Copying…' : 'Copy exercises'}</button></footer>
-            </section>
-        </div>`;
+
+        return html`
+            <div class="overlay" role="presentation">
+                <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="copy-title">
+                    <header>
+                        <h2 id="copy-title">Copy exercises to lessons</h2>
+                        <button class="secondary" ?disabled=${this.busy} @click=${this.close}>Close</button>
+                    </header>
+                    <p>Source lesson: <strong>${this.options.sourceLessonName}</strong></p>
+                    <h3>Select exercises</h3>
+                    <div class="exercise-list">
+                        ${exercises.length
+                            ? exercises.map((exercise) => html`
+                                <label class="choice">
+                                    <input type="checkbox" 
+                                           .checked=${this.selectedExerciseIds.has(exercise.exerciseId)}
+                                           ?disabled=${inputsBlocked}
+                                           @change=${(event) => this.setExerciseSelected(exercise.exerciseId, event.currentTarget.checked)}>
+                                    <span>
+                                        ${exercise.name || `Exercise ${exercise.number}`} <small>(${exercise.sectionName}, #${exercise.number})</small>
+                                    </span>
+                                </label>`)
+                            : html`<p>No copyable exercises were found in this lesson.</p>`}
+                    </div>
+                    <h3>Select destination marathon</h3>
+                    <label>Destination marathon
+                        <select ?disabled=${inputsBlocked} .value=${String(this.selectedMarathonId || '')} @change=${(event) => this.setMarathon(event.currentTarget.value)}>
+                            <option value="">Choose a marathon</option>
+                            ${marathons.map((marathon) => html`
+                                <option value=${marathon.marathonId}>${marathon.name}</option>
+                            `)}
+                        </select>
+                    </label>
+
+                    ${this.lessonsLoading
+                        ? html`<p>Loading lessons…</p>`
+                        : nothing}
+
+                    ${this.selectedMarathonId && !this.lessonsLoading
+                        ? html`<h3>Select destination lessons</h3>`
+                        : nothing}
+
+                    ${this.selectedMarathonId && !this.lessonsLoading ? html`
+                        <div class="lesson-list">
+                            ${this.lessons.length ? this.lessons.map((lesson) => html`
+                                <label class="choice">
+                                    <input type="checkbox" .checked=${this.selectedLessonIds.has(lesson.lessonId)} ?disabled=${inputsBlocked} @change=${(event) => this.setLessonSelected(lesson, event.currentTarget.checked)}>
+                                    <span>${lesson.name}</span>
+                                </label>
+                            `) : html`<p>No lessons found in this marathon.</p>`}
+                        </div>
+                    ` : nothing}
+
+                    ${[...this.selectedLessonIds].map((id) => this.renderDestination(id))}
+
+                    ${this.status
+                        ? html`<p data-notice=${this.completionState || nothing} role="status" aria-live="polite">${this.status}</p>`
+                        : nothing}
+
+                    <footer>
+                        <button class="primary" ?disabled=${inputsBlocked || !this.readyToCopy} @click=${this.execute}>
+                            ${this.busy ? 'Copying…' : 'Copy exercises'}
+                        </button>
+                    </footer>
+                </section>
+            </div>
+        `;
     }
 }
 
