@@ -285,7 +285,6 @@ class BatchSectionCreationDialog extends LitElement {
         return ['configure', 'validation-error'].includes(this.mode)
             && this.selectedLessonIds.size > 0
             && this.sectionName.trim().length > 0
-            && this.blocks.length > 0
             && this.imageController.canSubmit(this.blocks);
     }
 
@@ -367,9 +366,11 @@ class BatchSectionCreationDialog extends LitElement {
         const lessonId = Number(lesson.lessonId);
         return html`
             <label class="edvibe-batch-section-lesson">
-                <input type="checkbox" .value=${String(lessonId)}
+                <input type="checkbox"
+                    .value=${String(lessonId)}
                     .checked=${this.selectedLessonIds.has(lessonId)}
-                    ?disabled=${!configurable} @change=${this.onLessonChange}>
+                    ?disabled=${!configurable}
+                    @change=${this.onLessonChange}>
                 <span>${lesson.number || '?'}. ${lesson.name}</span>
             </label>
         `;
@@ -380,12 +381,8 @@ class BatchSectionCreationDialog extends LitElement {
             <label class="edvibe-batch-section-field" data-field>
                 <span>${labelText}</span>
                 ${multiline
-                    ? html`<textarea data-block-field=${field} .value=${block[field] || ''}
-                        ?disabled=${!configurable}
-                        @input=${(event) => this.updateBlock(block.id, field, event.currentTarget.value)}></textarea>`
-                    : html`<input type="text" data-block-field=${field} .value=${block[field] || ''}
-                        ?disabled=${!configurable}
-                        @input=${(event) => this.updateBlock(block.id, field, event.currentTarget.value)}>`}
+                    ? html`<textarea data-block-field=${field} .value=${block[field] || ''} ?disabled=${!configurable} @input=${(event) => this.updateBlock(block.id, field, event.currentTarget.value)}></textarea>`
+                    : html`<input type="text" data-block-field=${field} .value=${block[field] || ''} ?disabled=${!configurable} @input=${(event) => this.updateBlock(block.id, field, event.currentTarget.value)}>`}
             </label>
         `;
     }
@@ -394,22 +391,30 @@ class BatchSectionCreationDialog extends LitElement {
         return html`
             <label class="edvibe-batch-section-field" data-field>
                 <span>Файл изображения</span>
-                <input class="edvibe-batch-section-file-input" type="file" accept="image/*"
+                <input class="edvibe-batch-section-file-input"
+                    type="file"
+                    accept="image/*"
                     ?disabled=${!configurable}
                     @change=${(event) => this.onImageFileChange(block, event)}>
             </label>
+
             ${block.fileName ? html`
                 <div class="edvibe-batch-section-file-details">
                     <span>${block.fileName} · ${formatFileSize(block.fileSize)}</span>
-                    <button type="button" data-control="secondary" ?disabled=${!configurable}
-                        @click=${() => this.onClearImage(block)}>Убрать файл</button>
+                    <button type="button" data-control="secondary" ?disabled=${!configurable} @click=${() => this.onClearImage(block)}>
+                        Убрать файл
+                    </button>
                 </div>
             ` : nothing}
-            ${block.fileError ? html`<p class="edvibe-batch-section-file-error" data-notice="danger">${block.fileError}</p>` : nothing}
-            ${block.previewUrl ? html`
-                <img class="edvibe-batch-section-image-preview" src=${block.previewUrl}
-                    alt=${block.alt || 'Предпросмотр изображения'}>
-            ` : nothing}
+
+            ${block.fileError
+                ? html`<p class="edvibe-batch-section-file-error" data-notice="danger">${block.fileError}</p>`
+                : nothing}
+
+            ${block.previewUrl
+                ? html`<img class="edvibe-batch-section-image-preview" src=${block.previewUrl} alt=${block.alt || 'Предпросмотр изображения'}>`
+                : nothing}
+
             ${this.renderBlockField(block, 'Альтернативный текст', 'alt', false, configurable)}
         `;
     }
@@ -420,22 +425,28 @@ class BatchSectionCreationDialog extends LitElement {
                 <header>
                     <strong>${index + 1}. ${this.blockLabel(block.type)}</strong>
                     <div class="edvibe-batch-section-block-actions" data-part="actions">
-                        <button type="button" data-control="secondary" data-block-action="up" ?disabled=${!configurable || index === 0}
-                            @click=${() => this.onBlockAction(block.id, 'up')}>↑</button>
-                        <button type="button" data-control="secondary" data-block-action="down"
-                            ?disabled=${!configurable || index === this.blocks.length - 1}
-                            @click=${() => this.onBlockAction(block.id, 'down')}>↓</button>
-                        <button type="button" data-control="danger" data-block-action="remove" ?disabled=${!configurable}
-                            @click=${() => this.onBlockAction(block.id, 'remove')}>Удалить</button>
+                        <button type="button" data-control="secondary" data-block-action="up" ?disabled=${!configurable || index === 0} @click=${() => this.onBlockAction(block.id, 'up')}>
+                            ↑
+                        </button>
+
+                        <button type="button" data-control="secondary" data-block-action="down" ?disabled=${!configurable || index === this.blocks.length - 1} @click=${() => this.onBlockAction(block.id, 'down')}>
+                            ↓
+                        </button>
+
+                        <button type="button" data-control="danger" data-block-action="remove" ?disabled=${!configurable} @click=${() => this.onBlockAction(block.id, 'remove')}>
+                            Удалить
+                        </button>
                     </div>
                 </header>
-                ${block.type === 'image' ? this.renderImageFields(block, configurable)
-                    : block.type === 'text' ? html`
-                        ${this.renderBlockField(block, 'Текст или HTML', 'text', true, configurable)}
-                    ` : html`
-                        ${this.renderBlockField(block, 'Подпись кнопки', 'label', false, configurable)}
-                        ${this.renderBlockField(block, 'URL', 'url', false, configurable)}
-                    `}
+
+                ${block.type === 'image'
+                    ? this.renderImageFields(block, configurable)
+                    : block.type === 'text'
+                        ? html`${this.renderBlockField(block, 'Текст или HTML', 'text', true, configurable)}`
+                        : html`
+                            ${this.renderBlockField(block, 'Подпись кнопки', 'label', false, configurable)}
+                            ${this.renderBlockField(block, 'URL', 'url', false, configurable)}
+                        `}
             </article>
         `;
     }
@@ -457,8 +468,9 @@ class BatchSectionCreationDialog extends LitElement {
         return html`
             <section class="edvibe-batch-section-protocol" data-notice="warning">
                 <strong>Запись WebSocket ещё не подключена.</strong>
-                <p>${this.recipeErrors[0]?.message
-                    || 'Создание будет заблокировано, пока запись не преобразована в проверенный рецепт.'}</p>
+                <p>
+                    ${this.recipeErrors[0]?.message || 'Создание будет заблокировано, пока запись не преобразована в проверенный рецепт.'}
+                </p>
             </section>
         `;
     }
@@ -470,7 +482,9 @@ class BatchSectionCreationDialog extends LitElement {
         return html`
             <section class="edvibe-batch-section-errors" data-notice="danger" aria-live="polite">
                 <h3>Что нужно исправить</h3>
-                <ul>${this.errors.map((error) => html`<li>${error.code}: ${error.message}</li>`)}</ul>
+                <ul>
+                    ${this.errors.map((e) => html`<li>${e.code}: ${e.message}</li>`)}
+                </ul>
             </section>
         `;
     }
@@ -479,9 +493,11 @@ class BatchSectionCreationDialog extends LitElement {
         return html`
             <div class="edvibe-batch-section-summary-group">
                 <h4>${title} (${lessons.length})</h4>
-                <ul>${lessons.length
-                    ? lessons.map((lesson) => html`<li>${formatter(lesson)}</li>`)
-                    : html`<li>Нет</li>`}</ul>
+                <ul>
+                    ${lessons.length
+                        ? lessons.map((lesson) => html`<li>${formatter(lesson)}</li>`)
+                        : html`<li>Нет</li>`}
+                </ul>
             </div>
         `;
     }
@@ -501,8 +517,10 @@ class BatchSectionCreationDialog extends LitElement {
                     <li>Раздел: ${plan.definition.name}</li>
                     <li>Блоков: ${plan.definition.blocks.length}</li>
                 </ul>
+
                 ${this.renderSummaryGroup('Будут обработаны', plan.eligible,
                     (lesson) => `${lesson.number}. ${lesson.name}`)}
+
                 ${this.renderSummaryGroup('Отклонены', plan.rejected,
                     (lesson) => `${lesson.number}. ${lesson.name} — ${lesson.code}: ${lesson.message}`)}
             </section>
@@ -521,8 +539,15 @@ class BatchSectionCreationDialog extends LitElement {
                         <article class=${`edvibe-batch-section-result is-${entry.status}`}>
                             <strong>${entry.lessonNumber || '?'}. ${entry.lessonName}</strong>
                             <span>${this.resultStatusLabel(entry.status)}</span>
-                            <p>${entry.code ? `${entry.code}: ${entry.message || ''}` : entry.message || 'Готово'}</p>
-                            ${entry.cleanup ? html`<small>Очистка: ${entry.cleanup.status}</small>` : nothing}
+                            <p>
+                                ${entry.code
+                                    ? `${entry.code}: ${entry.message || ''}`
+                                    : (entry.message || 'Готово')}
+                            </p>
+
+                            ${entry.cleanup
+                                ? html`<small>Очистка: ${entry.cleanup.status}</small>`
+                                : nothing}
                         </article>
                     `)}
                 </div>

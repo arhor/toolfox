@@ -64,10 +64,6 @@ function validateSectionDefinition(input = {}) {
     if (!name) {
         errors.push(createFeatureError('SECTION_NAME_REQUIRED', 'Section name is required.'));
     }
-    if (blocks.length === 0) {
-        errors.push(createFeatureError('SECTION_BLOCK_REQUIRED', 'Add at least one section block.'));
-    }
-
     for (const [index, block] of blocks.entries()) {
         if (seenIds.has(block.id)) {
             errors.push(createFeatureError('DUPLICATE_BLOCK_ID', `Block ${index + 1} has a duplicate ID.`));
