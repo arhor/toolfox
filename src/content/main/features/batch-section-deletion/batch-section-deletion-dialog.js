@@ -104,18 +104,18 @@ class BatchSectionDeletionDialog extends LitElement {
     async inspect() {
         const selectedLessonIds = this.selectedIds();
         if (!this.sectionName.trim() || selectedLessonIds.length === 0) {
-            this.showStatus('Enter a section name and select at least one lesson.');
+            this.showStatus('Введите название раздела и выберите хотя бы один урок.');
             return;
         }
-        this.setBusy('Inspecting lessons…');
+        this.setBusy('Проверка уроков…');
         try {
             this.plan = await this.options.onInspect({
                 sectionName: this.sectionName,
                 selectedLessonIds,
-                onProgress: ({current, total}) => this.showStatus(`Inspecting ${current}/${total}…`)
+                onProgress: ({current, total}) => this.showStatus(`Проверка ${current}/${total}…`)
             });
         } catch (error) {
-            this.showStatus(error.message || 'Inspection failed.');
+            this.showStatus(error.message || 'Проверка не выполнена.');
         } finally {
             this.clearBusy();
         }
@@ -125,26 +125,26 @@ class BatchSectionDeletionDialog extends LitElement {
         if (!this.plan || this.plan.eligible.length === 0) {
             return;
         }
-        this.setBusy('Deleting sections…');
+        this.setBusy('Удаление разделов…');
         try {
             const result = await this.options.onExecute(
                 this.plan,
-                ({current, total}) => this.showStatus(`Deleting ${current}/${total}…`)
+                ({current, total}) => this.showStatus(`Удаление ${current}/${total}…`)
             );
             this.resultReport = String(result.report || '');
             this.resultVisible = true;
             this.executionId = result.history?.stored ? result.history.record?.id || null : null;
             const outcome = result.fatalError
-                ? 'Stopped after an operation-wide error. Partial results retained.'
-                : 'Deletion finished.';
+                ? 'Остановлено из-за ошибки операции. Частичные результаты сохранены.'
+                : 'Удаление завершено.';
             const history = result.history?.stored
-                ? ' Saved to execution history.'
+                ? ' Сохранено в истории выполнения.'
                 : result.history?.persistenceError
-                    ? ' The visible report is intact, but history could not be saved.'
+                    ? ' Отчет сохранен, но историю выполнения сохранить не удалось.'
                     : '';
             this.showStatus(`${outcome}${history}`);
         } catch (error) {
-            this.showStatus(error.message || 'Deletion failed.');
+            this.showStatus(error.message || 'Удаление не выполнено.');
         } finally {
             this.clearBusy();
         }
@@ -173,7 +173,7 @@ class BatchSectionDeletionDialog extends LitElement {
             <ul>
                 ${items.length
                     ? items.map((item) => html`<li>${formatter(item)}</li>`)
-                    : html`<li>None</li>`}
+                    : html`<li>Нет</li>`}
             </ul>
         `;
     }
@@ -184,23 +184,23 @@ class BatchSectionDeletionDialog extends LitElement {
         }
         return html`
             <section class="preflight" data-notice>
-                <h3>Preflight</h3>
+                <h3>Предпроверка</h3>
                 <dl>
                     <div>
-                        <dt>Selected</dt>
+                        <dt>Выбрано</dt>
                         <dd>${this.plan.selectedCount}</dd>
                     </div>
                     <div>
-                        <dt>Eligible</dt>
+                        <dt>Подходящие</dt>
                         <dd>${this.plan.eligible.length}</dd>
                     </div>
                     <div>
-                        <dt>Rejected</dt>
+                        <dt>Отклонено</dt>
                         <dd>${this.plan.rejected.length}</dd>
                     </div>
                 </dl>
-                ${this.renderPlanGroup('Will delete', this.plan.eligible, (item) => `#${item.number} ${item.name} → section ${item.sectionId}`)}
-                ${this.renderPlanGroup('Will not modify', this.plan.rejected, (item) => `#${item.number} ${item.name}: ${item.code} — ${item.message}`)}
+                ${this.renderPlanGroup('Будут удалены', this.plan.eligible, (item) => `#${item.number} ${item.name} → раздел ${item.sectionId}`)}
+                ${this.renderPlanGroup('Не будут изменены', this.plan.rejected, (item) => `#${item.number} ${item.name}: ${item.code} — ${item.message}`)}
             </section>
         `;
     }
@@ -213,29 +213,29 @@ class BatchSectionDeletionDialog extends LitElement {
                 <section class="dialog" data-part="dialog" role="dialog" aria-modal="true" aria-labelledby="title">
                     <header>
                         <div>
-                            <h2 id="title">Delete section from lessons</h2>
-                            <p>Every lesson is inspected before any deletion.</p>
+                            <h2 id="title">Удалить раздел из уроков</h2>
+                            <p>Перед удалением проверяется каждый урок.</p>
                         </div>
-                        <button class="icon close" data-control="secondary" type="button" aria-label="Close" ?disabled=${this.busy} @click=${() => this.close()}>
+                        <button class="icon close" data-control="secondary" type="button" aria-label="Закрыть" ?disabled=${this.busy} @click=${() => this.close()}>
                             ×
                         </button>
                     </header>
                     <main>
                         <label data-field>
-                            Exact section name
-                            <input class="section-name" type="text" autocomplete="off" placeholder="Ogłoszenie" .value=${this.sectionName} ?disabled=${this.busy} @input=${(event) => {
+                            Точное название раздела
+                            <input class="section-name" type="text" autocomplete="off" placeholder="Название раздела" .value=${this.sectionName} ?disabled=${this.busy} @input=${(event) => {
                                 this.sectionName = event.currentTarget.value;
                             }}>
                         </label>
                         <div class="toolbar" data-part="actions">
                             <button class="select-all" data-control="secondary" type="button" ?disabled=${this.busy} @click=${this.selectAll}>
-                                Select all
+                                Выбрать все
                             </button>
                             <button class="clear" data-control="secondary" type="button" ?disabled=${this.busy} @click=${this.clearSelection}>
-                                Clear
+                                Очистить
                             </button>
                             <span class="selection">
-                                ${this.selectedLessonIds.size} selected
+                                Выбрано: ${this.selectedLessonIds.size}
                             </span>
                         </div>
                         <div class="lessons">
@@ -253,28 +253,28 @@ class BatchSectionDeletionDialog extends LitElement {
                         ${this.renderPlan()}
                         <section class="result" ?hidden=${!this.resultVisible}>
                             <label data-field>
-                                <span>Report</span>
+                                <span>Отчет</span>
                                 <textarea readonly .value=${this.resultReport}></textarea>
                             </label>
                             <div class="result-actions" data-part="actions">
                                 <button class="copy" data-control="secondary" type="button" ?disabled=${this.busy} @click=${() => this.options?.onCopy?.(this.resultReport)}>
-                                    Copy report
+                                    Скопировать отчет
                                 </button>
                                 <button class="history" data-control type="button" ?hidden=${!this.executionId} ?disabled=${this.busy} @click=${this.openHistory}>
-                                    Open in history
+                                    Открыть в истории
                                 </button>
                             </div>
                         </section>
                     </main>
                     <footer data-part="actions">
                         <button class="secondary close" data-control="secondary" type="button" ?disabled=${this.busy} @click=${() => this.close()}>
-                            Cancel
+                            Отмена
                         </button>
                         <button class="inspect" data-control type="button" ?hidden=${this.resultVisible} ?disabled=${this.busy} @click=${this.inspect}>
-                            ${this.plan ? 'Run preflight again' : 'Inspect selected lessons'}
+                            ${this.plan ? 'Повторить предпроверку' : 'Проверить выбранные уроки'}
                         </button>
                         <button class="danger execute" data-control="danger" type="button" ?hidden=${!canExecute} ?disabled=${this.busy} @click=${this.execute}>
-                            Confirm deletion
+                            Подтвердить удаление
                         </button>
                     </footer>
                 </section>
