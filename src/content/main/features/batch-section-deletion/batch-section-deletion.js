@@ -8,7 +8,7 @@ const EXPECTED_WRITE_CODES = new Set(['SERVER_REJECTED', 'INVALID_RESPONSE', 'RE
 function normalizeSectionName(value) {
     const name = String(value || '').trim();
     if (!name) {
-        throw featureError('SECTION_NAME_REQUIRED', 'Enter the exact section name.');
+        throw featureError('SECTION_NAME_REQUIRED', 'Введите точное название раздела.');
     }
     return name;
 }
@@ -19,14 +19,14 @@ function normalizeLesson(node, index = 0) {
         lessonId,
         marathonLessonId: Number(node?.MarathonLessonId ?? node?.marathonLessonId ?? node?.Id),
         number: Number(node?.Number ?? node?.number ?? index + 1),
-        name: String(node?.Name ?? node?.name ?? `Lesson ${index + 1}`)
+        name: String(node?.Name ?? node?.name ?? `Урок ${index + 1}`)
     });
 }
 
 function extractNormalSections(response) {
     const value = response?.Value ?? response?.value ?? response;
     if (!value || !Array.isArray(value.Sections)) {
-        throw featureError('INVALID_LESSON_RESPONSE', 'The lesson response did not contain a normal Sections array.');
+        throw featureError('INVALID_LESSON_RESPONSE', 'В ответе урока отсутствует обычный массив Sections.');
     }
     return value.Sections;
 }
@@ -34,7 +34,7 @@ function extractNormalSections(response) {
 function findExactSectionMatches(sections, sectionName) {
     const name = normalizeSectionName(sectionName);
     if (!Array.isArray(sections)) {
-        throw featureError('INVALID_LESSON_RESPONSE', 'Sections must be an array.');
+        throw featureError('INVALID_LESSON_RESPONSE', 'Sections должен быть массивом.');
     }
     return sections.filter((section) => String(section?.Name ?? '') === name);
 }
@@ -52,19 +52,19 @@ function buildExecutionPlan({ lessons, selectedLessonIds, sectionName, inspectio
         const inspection = inspectionsByLessonId.get(Number(lesson.lessonId));
         if (!inspection || inspection.error) {
             const error = inspection?.error;
-            rejected.push(rejection(lesson, error?.code || 'INVALID_LESSON_RESPONSE', error?.message || 'The lesson could not be inspected.'));
+            rejected.push(rejection(lesson, error?.code || 'INVALID_LESSON_RESPONSE', error?.message || 'Не удалось проверить урок.'));
             continue;
         }
         try {
             const matches = findExactSectionMatches(extractNormalSections(inspection.response), name);
             if (matches.length === 0) {
-                rejected.push(rejection(lesson, 'SECTION_NOT_FOUND', `Section "${name}" was not found.`));
+                rejected.push(rejection(lesson, 'SECTION_NOT_FOUND', `Раздел «${name}» не найден.`));
             } else if (matches.length > 1) {
-                rejected.push(rejection(lesson, 'SECTION_NAME_AMBIGUOUS', `Found ${matches.length} sections named "${name}".`));
+                rejected.push(rejection(lesson, 'SECTION_NAME_AMBIGUOUS', `Найдено ${matches.length} раздела с названием «${name}».`));
             } else {
                 const sectionId = Number(matches[0]?.Id);
                 if (!Number.isSafeInteger(sectionId) || sectionId <= 0) {
-                    rejected.push(rejection(lesson, 'UNSUPPORTED_SECTION_TYPE', 'The matching section has no safe normal-section ID.'));
+                    rejected.push(rejection(lesson, 'UNSUPPORTED_SECTION_TYPE', 'Совпадающий раздел не имеет допустимого идентификатора обычного раздела.'));
                 } else {
                     eligible.push(Object.freeze({ ...lesson, sectionName: name, sectionId }));
                 }
@@ -105,7 +105,7 @@ async function inspectLessonsSequentially({ lessons, selectedLessonIds, sendRequ
             extractNormalSections(response);
             inspections.set(lesson.lessonId, { response });
         } catch (error) {
-            inspections.set(lesson.lessonId, { error: featureError(error.code || 'INVALID_LESSON_RESPONSE', error.message || 'Inspection failed.') });
+            inspections.set(lesson.lessonId, { error: featureError(error.code || 'INVALID_LESSON_RESPONSE', error.message || 'Проверка не выполнена.') });
         }
         onProgress?.({ current: index + 1, total: targets.length, lesson });
         if (index < targets.length - 1 && requestDelayMs > 0) {
@@ -120,7 +120,7 @@ async function executePlan({ plan, sendRequest, wait, requestDelayMs = 300, onPr
     let fatalError = null;
     for (const [index, entry] of plan.eligible.entries()) {
         if (fatalError) {
-            results.push({ ...entry, status: 'not_attempted', code: 'OPERATION_INTERRUPTED', message: 'Not attempted because the operation stopped.' });
+            results.push({ ...entry, status: 'not_attempted', code: 'OPERATION_INTERRUPTED', message: 'Не выполнено, поскольку операция была остановлена.' });
             continue;
         }
         try {
@@ -128,16 +128,16 @@ async function executePlan({ plan, sendRequest, wait, requestDelayMs = 300, onPr
             const response = await sendRequest(request.controller, request.method, request.projectName, request.value);
             const value = response?.Value ?? response?.value;
             if (response?.IsSuccess === false || response?.isSuccess === false || value === false || value == null) {
-                throw featureError('INVALID_RESPONSE', 'Deletion was not positively confirmed.');
+                throw featureError('INVALID_RESPONSE', 'Удаление не было подтверждено сервером.');
             }
-            results.push({ ...entry, status: 'deleted', code: 'DELETED', message: 'Section deleted.' });
+            results.push({ ...entry, status: 'deleted', code: 'DELETED', message: 'Раздел удален.' });
         } catch (error) {
             const code = error.code || 'DELETE_FAILED';
             results.push({
                 ...entry,
                 status: 'failed',
                 code,
-                message: error.message || 'Deletion failed.',
+                message: error.message || 'Удаление не выполнено.',
                 diagnosticObservations: [error]
             });
             if (!EXPECTED_WRITE_CODES.has(code)) {
@@ -154,16 +154,16 @@ async function executePlan({ plan, sendRequest, wait, requestDelayMs = 300, onPr
 
 function formatReport(result) {
     const lines = [
-        'Toolfox: batch section deletion',
-        `Section: ${result.plan.sectionName}`,
-        `Selected: ${result.plan.selectedCount}`,
-        `Eligible: ${result.plan.eligible.length}`,
-        `Rejected: ${result.plan.rejected.length}`,
+        'Toolfox: пакетное удаление разделов',
+        `Раздел: ${result.plan.sectionName}`,
+        `Выбрано: ${result.plan.selectedCount}`,
+        `Подходящие: ${result.plan.eligible.length}`,
+        `Отклонено: ${result.plan.rejected.length}`,
         ''
     ];
     for (const entry of result.results) {
-        const label = `#${entry.number} ${entry.name} (lesson ${entry.lessonId})`;
-        const section = entry.sectionId ? `, section ${entry.sectionId}` : '';
+        const label = `#${entry.number} ${entry.name} (урок ${entry.lessonId})`;
+        const section = entry.sectionId ? `, раздел ${entry.sectionId}` : '';
         lines.push(`[${entry.status}] ${label}${section}: ${entry.code} — ${entry.message}`);
     }
     return lines.join('\n');
@@ -180,18 +180,18 @@ function createBatchSectionDeletionFeature({
 }) {
     async function open() {
         if (session.isOpen() || !session.activate()) {
-            window.alert('Another Toolfox operation is already running.');
+            window.alert('Другая операция Toolfox уже выполняется.');
             return;
         }
         const marathonId = parseMarathonId(window.location.href);
         if (!marathonId) {
             session.release();
-            window.alert('Open an Edvibe marathon page first.');
+            window.alert('Сначала откройте страницу марафона Edvibe.');
             return;
         }
         if (getConnectionState?.()?.ready === false) {
             session.release();
-            window.alert('Edvibe WebSocket connection is not ready.');
+            window.alert('WebSocket-соединение Edvibe не готово.');
             return;
         }
 
@@ -224,7 +224,7 @@ function createBatchSectionDeletionFeature({
         } catch (error) {
             logger.log('Failed to open batch section deletion:', error);
             session.close();
-            window.alert(error.message || 'Failed to load lessons.');
+            window.alert(error.message || 'Не удалось загрузить уроки.');
         }
     }
     return Object.freeze({ open });
